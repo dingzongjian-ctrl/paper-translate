@@ -1,0 +1,104 @@
+<style>
+  @@PAIR_CSS@@
+  @@HISTORY_CSS@@
+</style>
+<section id="pair-reader" hidden aria-label="原文与中文译文同步阅读">
+  <header class="pr-toolbar">
+    <div class="pr-id">
+      <button
+        id="pair-menu"
+        class="pr-icon"
+        type="button"
+        aria-label="章节目录"
+        aria-expanded="false"
+        aria-controls="pair-index"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button
+      ><strong>@@PAIR_TITLE@@</strong>
+    </div>
+    <nav class="pr-views" aria-label="阅读视图">
+      <span aria-current="page">原文对照</span><button id="pair-detail" type="button">中文精读</button
+      ><a id="pair-story" hidden>论文讲解</a>
+    </nav>
+    <button id="pair-return" class="lato-return" type="button" title="返回跳转前的阅读位置" disabled>
+      返回上次位置
+    </button>
+    <div class="pr-pages">
+      <button class="pr-icon" id="pair-prev" type="button" aria-label="上一页">‹</button>
+      <form id="pair-jump">
+        <input
+          id="pair-page"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          aria-label="跳至 PDF 页码"
+          value="1"
+          autocomplete="off"
+        /><span>/ <span id="pair-count"></span></span>
+      </form>
+      <button class="pr-icon" id="pair-next" type="button" aria-label="下一页">›</button>
+    </div>
+    <div class="pr-zoom">
+      <label for="pair-zoom" class="pr-sr">两栏缩放比例</label
+      ><select id="pair-zoom">
+        <option value="0.85">85%</option>
+        <option value="1" selected>适应栏宽</option>
+        <option value="1.25">125%</option>
+        <option value="1.5">150%</option>
+        <option value="2">200%</option>
+      </select>
+    </div>
+
+    <a id="pair-open-original" href="#" target="_blank" rel="noopener" title="在新标签打开内嵌的原始 PDF"
+      >打开 PDF ↗</a
+    >
+  </header>
+  <nav id="pair-index" aria-label="章节目录" hidden></nav>
+  <div class="pr-pane-tools">
+    <div class="pr-labels">
+      <div><span>原文 PDF</span></div>
+      <div><span>中文译文</span></div>
+    </div>
+    <div class="pr-mobile-views" aria-label="窄屏阅读栏">
+      <button type="button" data-side="pdf">原文 PDF</button
+      ><button type="button" data-side="zh">中文译文</button>
+    </div>
+    <label class="pr-align" for="pair-align"
+      >原文对齐
+      <select id="pair-align">
+        <option value="1.1" selected>自动</option>
+        <option value="1">只加留白</option>
+        <option value="1.25">优先放大</option>
+      </select>
+    </label>
+  </div>
+  <div class="pr-columns">
+    <div
+      id="pair-pdf"
+      class="pr-pane"
+      role="region"
+      aria-label="原文 PDF，滚动同步译文"
+      tabindex="0"
+    ></div>
+    <div
+      id="pair-zh"
+      class="pr-pane"
+      role="region"
+      aria-label="中文译文，滚动同步原文"
+      tabindex="0"
+    ></div>
+  </div>
+  <div id="pair-status" role="status" hidden></div>
+</section>
+<script type="application/json" id="pair-data">
+  @@PAIR_DATA@@
+</script>
+<script>
+  (() => {
+  'use strict';
+  @@PAIR_HISTORY@@
+  @@PAIR_PDF@@
+  @@PAIR_ALIGNMENT@@
+  @@PAIR_JS@@
+  })();
+</script>

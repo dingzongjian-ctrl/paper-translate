@@ -1,0 +1,36 @@
+.lato-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+  border: 1px solid #bfcdd9;
+  border-radius: 5px;
+  padding: 0.35em 0.65em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lato-return::before {
+  content: '↶';
+  font-size: 1.12em;
+}
+.lato-return:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.lato-return:focus-visible {
+  outline: 2px solid #3671b5;
+  outline-offset: 2px;
+}
+@media (max-width: 790px) {
+  .lato-return {
+    font-size: 12px;
+  }
+}
+@media print {
+  .lato-return {
+    display: none !important;
+  }
+}
