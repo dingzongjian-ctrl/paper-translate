@@ -1,6 +1,7 @@
 // Each deliberate jump gets a browser history entry. Scroll events never create entries.
 // The browser stores the departure viewport, including for local-file companion pages.
 function readingHistory(paired) {
+  // Preserve saved positions and return links across versions of companion pages.
   const stateKey = 'latoReadingPosition';
   const flag = 'lato-return';
   const buttons = [];
@@ -118,7 +119,7 @@ function readingHistory(paired) {
   if (nav) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'lato-return';
+    button.className = 'reader-return';
     button.id = 'reading-return';
     button.textContent = '返回上次位置';
     button.title = '返回跳转前的阅读位置';

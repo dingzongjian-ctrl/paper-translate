@@ -1,4 +1,4 @@
-.lato-return {
+.reader-return {
   display: inline-flex;
   align-items: center;
   gap: 0.32em;
@@ -12,25 +12,25 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.lato-return::before {
+.reader-return::before {
   content: '↶';
   font-size: 1.12em;
 }
-.lato-return:disabled {
+.reader-return:disabled {
   opacity: 0.42;
   cursor: default;
 }
-.lato-return:focus-visible {
+.reader-return:focus-visible {
   outline: 2px solid #3671b5;
   outline-offset: 2px;
 }
 @media (max-width: 790px) {
-  .lato-return {
+  .reader-return {
     font-size: 12px;
   }
 }
 @media print {
-  .lato-return {
+  .reader-return {
     display: none !important;
   }
 }

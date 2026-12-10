@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a portable LATO-style reader from authored fragments and local images."""
+"""Build offline paper reading pages from authored fragments and local images."""
 import argparse
 import base64
 from collections import Counter

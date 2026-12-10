@@ -1,0 +1,4 @@
+interface:
+  display_name: "论文翻译与精读"
+  short_description: "生成论文讲解与完整中文译文，可在同一页并排阅读原 PDF 并同步滚动"
+  default_prompt: "请使用 $paper-translate，从要解决的问题出发，沿 Motivation → Insight → Method 讲解这篇论文，并制作完整中文译文，用随 Skill 附带的模板生成原 PDF 与译文同步滚动的对照页。"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add the project's reusable synchronized PDF view to an existing LATO translation."""
+"""Add a synchronized PDF view to an existing paper translation."""
 
 import argparse
 import base64
@@ -22,6 +22,7 @@ else:
     from positions import position_blocks
 
 ROOT = Path(__file__).resolve().parent
+# Shared delimiters allow older and newer builders to update the same HTML.
 BEGIN = "<!-- LATO parallel reader: begin -->"
 END = "<!-- LATO parallel reader: end -->"
 NAV_BEGIN = "<!-- LATO reading history: begin -->"
@@ -94,7 +95,7 @@ def collect(soup, mapping):
     section_info = {r["id"]: r for r in mapping.get("sections", []) if "id" in r}
     main = soup.find("main")
     if not main or not main.select_one(".section"):
-        raise ValueError("Expected a LATO translation containing main and .section elements")
+        raise ValueError("Expected a translation page containing main and .section elements")
     if soup.body.get("data-page-kind") == "explanation":
         raise ValueError("Pass the translation reader, not its companion explanation")
     cover = main.select_one(".cover")
@@ -349,7 +350,7 @@ if __name__ == "__main__":
         "--pdf", required=True, type=Path, help="Original PDF, embedded byte-for-byte"
     )
     parser.add_argument(
-        "--reader", required=True, type=Path, help="Existing complete LATO translation HTML"
+        "--reader", required=True, type=Path, help="Existing Chinese translation HTML"
     )
     parser.add_argument(
         "--source-map",
