@@ -1,5 +1,5 @@
-function makePdfRenderer(payload, pane, sheets, groups, status, follow, capture) {
-  let opening, originalUrl, library, documentPromise;
+function makePdfRenderer(payload, pane, groups, status, follow, capture) {
+  let opening, originalUrl, library;
   const visible = new Set();
   const jobs = new Map();
   function bytes(encoded) {
@@ -47,10 +47,41 @@ function makePdfRenderer(payload, pane, sheets, groups, status, follow, capture)
           cMapPacked: true,
           verbosity: 0,
         });
-        documentPromise = await loading.promise;
-        return documentPromise;
+        return loading.promise;
       })();
     return opening;
+  }
+  async function renderImage(region, width, signal) {
+    const doc = await open();
+    const page = await doc.getPage(region.page);
+    if (signal.aborted) return null;
+    const viewport = page.getViewport({ scale: 1 });
+    const [left, top, right, bottom] = region.box;
+    const cropWidth = (right - left) * viewport.width;
+    const cropHeight = (bottom - top) * viewport.height;
+    const scale = Math.min(
+      (width * Math.max(2, window.devicePixelRatio || 1)) / cropWidth,
+      6400 / cropWidth,
+      6400 / cropHeight,
+      Math.sqrt(12000000 / (cropWidth * cropHeight)),
+    );
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.floor(cropWidth * scale));
+    canvas.height = Math.max(1, Math.floor(cropHeight * scale));
+    const task = page.render({
+      canvas,
+      viewport,
+      transform: [scale, 0, 0, scale, -left * viewport.width * scale, -top * viewport.height * scale],
+    });
+    const cancel = () => task.cancel();
+    signal.addEventListener('abort', cancel, { once: true });
+    try {
+      await task.promise;
+      return canvas;
+    } finally {
+      signal.removeEventListener('abort', cancel);
+      if (signal.aborted) canvas.width = canvas.height = 0;
+    }
   }
   function paint(sheet, job) {
     const source = job.raw || (job.preview?.complete && job.preview.naturalWidth ? job.preview : null);
@@ -288,9 +319,12 @@ function makePdfRenderer(payload, pane, sheets, groups, status, follow, capture)
     },
     { root: pane, rootMargin: '450px 0px' },
   );
-  for (const sheet of sheets) observer.observe(sheet);
   return {
     original,
+    renderImage,
+    observe(sheets) {
+      for (const sheet of sheets) observer.observe(sheet);
+    },
     refresh() {
       for (const sheet of visible) {
         const job = jobs.get(sheet);

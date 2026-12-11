@@ -7,6 +7,7 @@ import hashlib
 from html import escape
 from html.parser import HTMLParser
 import json
+import math
 from pathlib import Path
 import re
 from urllib.parse import quote, unquote, urlsplit
@@ -39,6 +40,8 @@ class Embedder(HTMLParser):
             a.pop("srcset", None)
             if spec.get("page"):
                 a["data-page"] = str(spec["page"])
+            if "rect" in spec:
+                a["data-pdf-rect"] = json.dumps(spec["rect"], separators=(",", ":"))
             self.used.add(key)
         elif tag in {"audio", "video", "source"}:
             raise ValueError("This reader builder supports embedded images, not remote media")
@@ -106,6 +109,12 @@ def load_images(config, base):
         page = item.get("page")
         if page is not None and (type(page) is not int or page < 1):
             raise ValueError(f"Invalid one-based page for {key}")
+        if "rect" in item:
+            rect = item["rect"]
+            if (page is None or not isinstance(rect, list) or len(rect) != 4
+                    or not all(type(v) in (int, float) and math.isfinite(v) for v in rect)
+                    or not (0 <= rect[0] < rect[2] and 0 <= rect[1] < rect[3])):
+                raise ValueError(f"Invalid PDF display rectangle for {key}")
         if group == "page" and (page is None or key != f"page{page}"):
             raise ValueError("Page screenshots must use key=pageN and page=N")
         images[key] = {**item, "group": group, "alt": item["alt"], "label": item.get("label", item["alt"]), "uri": f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode("ascii")}

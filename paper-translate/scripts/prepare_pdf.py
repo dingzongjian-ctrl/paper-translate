@@ -11,7 +11,7 @@ def main():
     parser.add_argument("pdf", type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--page-dpi", type=int, default=144)
-    parser.add_argument("--crop-dpi", type=int, default=220)
+    parser.add_argument("--crop-dpi", type=int, default=300)
     parser.add_argument("--crops", type=Path, help="JSON list: key, page (1-based), rect [x0,y0,x1,y1] in PDF points, group, alt")
     args = parser.parse_args()
     try:
@@ -47,7 +47,7 @@ def main():
                 raise ValueError(f"Crop outside page or empty: {key}")
             filename = f"crops/{key}.png"
             page.get_pixmap(dpi=args.crop_dpi, clip=rect, alpha=False).save(args.out / filename)
-            images.append({"key": key, "path": filename, "group": spec.get("group", "fig"), "page": n, "alt": spec["alt"], "label": spec.get("label", spec["alt"])})
+            images.append({"key": key, "path": filename, "group": spec.get("group", "fig"), "page": n, "rect": list(rect), "alt": spec["alt"], "label": spec.get("label", spec["alt"])})
             seen.add(key)
         (args.out / "page-text.json").write_text(json.dumps(texts, ensure_ascii=False, indent=2), encoding="utf-8")
         (args.out / "images.json").write_text(json.dumps({"images": images}, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -75,6 +75,37 @@ def compact_json(obj):
     )
 
 
+def image_regions(soup, document, crops):
+    """Match pre-rendered images to verified display rectangles in the embedded PDF."""
+    regions = {}
+    for image in soup.select("main img[data-key]"):
+        key = image["data-key"]
+        if key in regions:
+            continue
+        if key in crops:
+            page, rect = crops[key]
+        elif image.has_attr("data-pdf-rect"):
+            page = int(image["data-page"])
+            rect = json.loads(image["data-pdf-rect"])
+        elif image.get("data-group") == "page" and image.get("data-page"):
+            page = int(image["data-page"])
+            rect = None
+        else:
+            continue
+        if type(page) is not int or not 1 <= page <= len(document):
+            raise ValueError(f"Invalid PDF page for image {key}: {page}")
+        bounds = document[page - 1].rect
+        if rect is None:
+            box = [0, 0, 1, 1]
+        else:
+            x0, y0, x1, y1 = rect
+            if not (0 <= x0 < x1 <= bounds.width + 0.01 and 0 <= y0 < y1 <= bounds.height + 0.01):
+                raise ValueError(f"Image {key} falls outside displayed PDF page {page}: {rect}")
+            box = [x0 / bounds.width, y0 / bounds.height, min(1, x1 / bounds.width), min(1, y1 / bounds.height)]
+        regions[key] = {"page": page, "box": box}
+    return regions
+
+
 def page_numbers(node):
     return list(
         dict.fromkeys(
@@ -287,7 +318,9 @@ def build_reader(pdf, reader, source_map=None, output=None):
         if mapping.get("pdf_pages") and mapping["pdf_pages"] != len(doc):
             raise ValueError("PDF page count differs from the source map")
         records = collect(soup, mapping)
-        pages = position_blocks(doc, records, mapping.get("source_crops", {}))
+        crops = mapping.get("source_crops", {})
+        pages = position_blocks(doc, records, crops)
+        image_sources = image_regions(soup, doc, crops)
     covered = {i["id"] for p in pages for i in p["items"]}
     unmapped = [r["id"] for r in records if r["id"] not in covered and r["kind"] != "heading"]
     if unmapped:
@@ -309,7 +342,7 @@ def build_reader(pdf, reader, source_map=None, output=None):
                     "Keep the output beside the translation so its explanation links remain valid"
                 )
     brand = plain(soup.select_one(".brand a")) or pdf.stem
-    model = dict(pages=pages, name=pdf.name, brand=brand)
+    model = dict(pages=pages, name=pdf.name, brand=brand, imageRegions=image_sources)
     payload = compact_json(
         dict(model=model, pdf=base64.b64encode(data).decode("ascii"), runtime=embedded_runtime())
     )

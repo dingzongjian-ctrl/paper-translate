@@ -91,10 +91,10 @@ coverage_status 省略时为 partial，必须提供具体 coverage_note；人工
 图片记录放入 images，或放入结构为 `{"images": [...]}` 的清单：
 
 ```json
-{"key":"fig1","path":"crops/fig1.png","group":"fig","page":3,"alt":"图 1：实际图意","label":"原文图 1"}
+{"key":"fig1","path":"crops/fig1.png","group":"fig","page":3,"rect":[45,90,555,345],"alt":"图 1：实际图意","label":"原文图 1"}
 ```
 
-key 唯一，以英文字母开头，仅含字母、数字、下划线和连字符。正文用 `<img data-key="fig1">`；只支持 PNG/JPEG/WebP/GIF。group 通常为 fig/table/eq/page，同组按正文顺序切换。page 为 PDF 一基页序号，有 page 时必须提供对应 pageN 页图。无真实 PDF 页可用时省略 page，以文字/链接说明来源。
+key 唯一，以英文字母开头，仅含字母、数字、下划线和连字符。正文用 `<img data-key="fig1">`，支持 PNG/JPEG/WebP/GIF。group 通常为 fig/table/eq/page，同组按正文顺序切换。page 为 PDF 一基页序号，有 page 时须提供对应 pageN 页图。PDF 裁图的 `rect` 描述与预览相同的原文区域，放大时可用内嵌 PDF 重绘。也可在 `source_map.json` 的 `source_crops` 中按图片 key 给出位置。直接使用作者高分辨率素材时，保留图片的原始像素。
 
 页图必须用 key: pageN、group: page、page: N，自动生成末尾图集。来源按钮用 data-view="pageN"，跨页段落可放两个按钮。缺图、重复 ID、断裂锚点或未使用的已注册图片会导致构建报错。
 
@@ -111,7 +111,7 @@ PDF 裁剪 helper 的清单是数组。rect 单位为 PDF point，基于页面�
 python3 <skill-dir>/scripts/prepare_pdf.py <source.pdf> --out <work-dir>/source --crops <work-dir>/crops.json
 ```
 
-输出全部页 PNG、指定裁剪 PNG、带坐标的 page-text.json、可直接使用的 images.json。保留 crops.json 供回溯。提取文本不是已核对的阅读顺序，也不自动 OCR。图片多时可转 WebP/JPEG 并更新路径，需确认公式与细文字清晰。
+输出全部页 PNG、300 DPI 裁剪 PNG、带坐标的 page-text.json 和包含裁剪矩形的 images.json。可用 `--crop-dpi` 调整预览分辨率。需要压缩包含细文字的预览时，可用无损 WebP 并更新路径。保留 crops.json 供回溯。提取文本的阅读顺序仍需核对，扫描页需另行 OCR。
 
 ## 无 PDF 输入与工作映射
 

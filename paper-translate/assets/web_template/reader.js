@@ -27,7 +27,6 @@ let activePane = right,
   queuedDriver,
   frame = 0,
   layoutFrame = 0,
-  pdfViewer,
   marked,
   statusTimer;
 const source = new Map();
@@ -54,7 +53,7 @@ function copy(node) {
   clone.querySelectorAll?.('[id]').forEach((n) => n.removeAttribute('id'));
   clone
     .querySelectorAll?.(
-      '.block-meta,.story-backlinks,.explanation,.english,.zoom-hint,.source-link,.equation-heading',
+      '.block-meta,.story-backlinks,.explanation,.english,.source-link,.equation-heading',
     )
     .forEach((n) => n.remove());
   return clone;
@@ -260,7 +259,7 @@ function createPages() {
   });
   left.append(l);
   right.append(r);
-  pdfViewer = makePdfRenderer(payload, left, leftPages, groups, status, followPdf, visits.capture);
+  pdfViewer.observe(leftPages);
   const observer = new ResizeObserver(() => scheduleLayout());
   for (const g of groups) for (const n of g.nodes) observer.observe(n.el);
   for (const a of document.querySelectorAll('#toc a[href^="#"]')) {
@@ -629,6 +628,11 @@ const visits = readingHistory({
   restore: restorePair,
   active: () => active,
   hide: hideReader,
+});
+const pdfViewer = makePdfRenderer(payload, left, groups, status, followPdf, visits.capture);
+get('viewer')?.addEventListener('paper-reader-render-image', ({ detail }) => {
+  const region = model.imageRegions?.[detail.key];
+  if (region) detail.result = pdfViewer.renderImage(region, detail.width, detail.signal);
 });
 get('pair-detail').addEventListener('click', () => visits.jump(() => detail()));
 get('pair-menu').addEventListener('click', () => {
